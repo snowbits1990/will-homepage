@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will · Human Resources</title>
+  <meta name="description" content="Will — HRBP. Building teams where people grow." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f5f2ec;
+      --bg-soft: #ebe6dc;
+      --ink: #1a1815;
+      --ink-soft: #5a554e;
+      --ink-muted: #8a857c;
+      --line: #d8d2c4;
+      --accent: #b94428;
+      --accent-soft: #d97757;
+      --accent-warm: #e0a87a;
+      --accent-deep: #8b2c1a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      background: var(--bg);
+    }
+
+    body {
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ---------- Aurora background (drifting gradient blobs) ---------- */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .aurora span {
+      position: absolute;
+      display: block;
+      border-radius: 50%;
+      filter: blur(120px);
+      will-change: transform;
+      mix-blend-mode: multiply;
+    }
+
+    .aurora .b1 {
+      width: 620px; height: 620px;
+      top: -180px; right: -100px;
+      background: radial-gradient(circle, rgba(185, 68, 40, 0.32), transparent 70%);
+      animation: drift1 26s ease-in-out infinite;
+    }
+    .aurora .b2 {
+      width: 560px; height: 560px;
+      bottom: -160px; left: -120px;
+      background: radial-gradient(circle, rgba(217, 119, 87, 0.28), transparent 70%);
+      animation: drift2 32s ease-in-out infinite;
+    }
+    .aurora .b3 {
+      width: 480px; height: 480px;
+      top: 50%; left: 60%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(224, 168, 122, 0.22), transparent 70%);
+      animation: drift3 34s ease-in-out infinite;
+    }
+
+    @keyframes drift1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%      { transform: translate(-90px, 70px) scale(1.12); }
+    }
+    @keyframes drift2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%      { transform: translate(70px, -50px) scale(1.18); }
+    }
+    @keyframes drift3 {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50%      { transform: translate(-30%, -70%) scale(0.9); }
+    }
+
+    /* ---------- Cursor-following glow ---------- */
+    .cursor-glow {
+      position: fixed;
+      top: 0; left: 0;
+      width: 620px; height: 620px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(185, 68, 40, 0.22), rgba(185, 68, 40, 0.06) 40%, transparent 65%);
+      pointer-events: none;
+      z-index: 1;
+      transform: translate(-50%, -50%);
+      will-change: transform;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      mix-blend-mode: multiply;
+    }
+    .cursor-glow.active { opacity: 1; }
+
+    /* ---------- Paper grain overlay ---------- */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+      opacity: 0.4;
+      mix-blend-mode: multiply;
+      z-index: 2;
+    }
+
+    .wrap { position: relative; z-index: 3; }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: clamp(48px, 8vh, 96px) clamp(20px, 5vw, 40px);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- Top bar ---------- */
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .top .dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      margin-right: 8px;
+      vertical-align: 1px;
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22); }
+      50%      { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0.04); }
+    }
+
+    .top .right { font-variant-numeric: tabular-nums; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(40px, 10vh, 96px) 0;
+    }
+
+    /* Avatar — single img, head anchored to top with the source's own bg as headroom */
+    .avatar {
+      display: block;
+      width: clamp(120px, 16vw, 160px);
+      height: clamp(120px, 16vw, 160px);
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 0%;
+      margin-bottom: 36px;
+      border: 1px solid var(--line);
+      background: #a4bdb8;
+      box-shadow:
+        0 1px 2px rgba(26, 24, 21, 0.05),
+        0 12px 32px -10px rgba(26, 24, 21, 0.18),
+        0 0 0 6px rgba(255, 255, 255, 0.45);
+      transition:
+        transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.5s ease;
+      animation: fadeUp 0.8s 0.1s ease both;
+      will-change: transform;
+    }
+    .avatar:hover {
+      transform: scale(1.05) rotate(-2deg);
+      box-shadow:
+        0 1px 2px rgba(26, 24, 21, 0.05),
+        0 24px 48px -12px rgba(185, 68, 40, 0.32),
+        0 0 0 6px rgba(255, 255, 255, 0.7);
+    }
+
+    /* Name with animated gradient on the period */
+    .name {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: clamp(72px, 14vw, 168px);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      animation: fadeUp 0.9s 0.2s ease both;
+    }
+    .name em {
+      font-style: italic;
+      background: linear-gradient(
+        135deg,
+        var(--accent-deep) 0%,
+        var(--accent) 35%,
+        var(--accent-warm) 70%,
+        var(--accent-soft) 100%
+      );
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradShift 9s ease-in-out infinite;
+    }
+    @keyframes gradShift {
+      0%, 100% { background-position: 0% 50%; }
+      50%      { background-position: 100% 50%; }
+    }
+
+    .role {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      animation: fadeUp 0.9s 0.35s ease both;
+    }
+    .role::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    .tagline {
+      margin-top: 40px;
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(20px, 3vw, 28px);
+      line-height: 1.45;
+      color: var(--ink);
+      max-width: 640px;
+      animation: fadeUp 0.9s 0.5s ease both;
+    }
+    .tagline .zh {
+      display: block;
+      font-style: normal;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: clamp(15px, 1.7vw, 17px);
+      color: var(--ink-soft);
+      margin-top: 12px;
+      letter-spacing: 0.01em;
+      line-height: 1.7;
+    }
+
+    /* ---------- About ---------- */
+    .about {
+      border-top: 1px solid var(--line);
+      padding: clamp(40px, 8vh, 72px) 0;
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: clamp(24px, 5vw, 80px);
+      animation: fadeUp 0.9s 0.65s ease both;
+    }
+    .about .label {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding-top: 6px;
+    }
+    .about .body {
+      font-size: clamp(15px, 1.5vw, 17px);
+      color: var(--ink-soft);
+      line-height: 1.85;
+    }
+    .about .body p + p { margin-top: 18px; }
+    .about .body .em {
+      color: var(--ink);
+      border-bottom: 1px solid var(--accent-soft);
+      padding-bottom: 1px;
+    }
+
+    /* ---------- Footer / Socials ---------- */
+    .footer {
+      border-top: 1px solid var(--line);
+      padding-top: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      animation: fadeUp 0.9s 0.8s ease both;
+    }
+
+    .socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .socials a {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.55);
+      transition:
+        color 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+    .socials a::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(185, 68, 40, 0.14), rgba(217, 119, 87, 0.08));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: -1;
+    }
+    .socials a:hover {
+      color: var(--accent);
+      border-color: var(--accent-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -6px rgba(185, 68, 40, 0.28);
+    }
+    .socials a:hover::before { opacity: 1; }
+    .socials a svg {
+      width: 14px; height: 14px;
+      flex-shrink: 0;
+    }
+
+    .copyright {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ---------- Animations ---------- */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .aurora, .cursor-glow { display: none !important; }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 640px) {
+      .about { grid-template-columns: 1fr; gap: 16px; }
+      .about .label { padding-top: 0; }
+      .footer { flex-direction: column; align-items: flex-start; }
+      .top { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated gradient background -->
+  <div class="aurora" aria-hidden="true">
+    <span class="b1"></span>
+    <span class="b2"></span>
+    <span class="b3"></span>
+  </div>
+
+  <!-- Cursor-following glow -->
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="top">
+      <div class="left"><span class="dot"></span>Available for a coffee chat</div>
+      <div class="right" id="year"></div>
+    </header>
+
+    <main class="hero">
+      <img class="avatar" src="avatar.png" alt="Will 的头像" />
+
+      <h1 class="name">
+        Will<em>.</em>
+      </h1>
+
+      <div class="role">HRBP · Manufacturing</div>
+
+      <div class="tagline">
+        Building teams where people grow.
+        <span class="zh">
+          我相信好的组织，是让每个人都能成为更好的自己。
+        </span>
+      </div>
+    </main>
+
+    <section class="about">
+      <div class="label">About</div>
+      <div class="body">
+        <p>
+          十二年 HR 生涯，从招聘到组织发展，专注<span class="em">人才与文化的化学反应</span>。
+          目前在某制造企业担任 HRBP，主要负责车间与职能团队的人才战略、绩效体系与员工成长。
+        </p>
+        <p>
+          相信人不是资源，是目的。制造业的 HR 有它的粗粝与温度——
+          排班、产线、师徒、留人，如果你也在思考"人"这件事，欢迎找我。
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="socials" aria-label="Social links">
+        <a href="#" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.61 0 4.28 2.38 4.28 5.47v6.27zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/>
+          </svg>
+          LinkedIn
+        </a>
+        <a href="#" aria-label="Twitter / X">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          Twitter
+        </a>
+        <a href="#" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+          </svg>
+          GitHub
+        </a>
+        <a href="#" aria-label="Email">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="m22 7-10 6L2 7"/>
+          </svg>
+          Email
+        </a>
+        <a href="#" aria-label="WeChat">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.328.328 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .55-.012.822-.034a6.5 6.5 0 0 1-.277-1.92c0-3.75 3.485-6.785 7.795-6.785.202 0 .402.008.6.022C16.84 4.39 13.108 2.188 8.691 2.188zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-3.652 0-6.602 2.51-6.602 5.61 0 3.1 2.95 5.61 6.602 5.61a8.16 8.16 0 0 0 2.165-.31.55.55 0 0 1 .587.07l1.39.815a.27.27 0 0 0 .137.04.243.243 0 0 0 .241-.245.354.354 0 0 0-.034-.144l-.337-1.272a.488.488 0 0 1 .16-.527C22.262 17.42 24 14.74 24 12.07c0-3.102-2.95-5.612-6.602-5.612zM13.787 13.49a.972.972 0 0 1-.973.971.972.972 0 0 1-.972-.97.972.972 0 0 1 .972-.973.972.972 0 0 1 .973.972zm5.235 0a.972.972 0 0 1-.973.971.972.972 0 0 1-.973-.97.972.972 0 0 1 .973-.973.972.972 0 0 1 .973.972z"/>
+          </svg>
+          WeChat
+        </a>
+      </div>
+      <div class="copyright">© <span id="year2"></span> Will</div>
+    </footer>
+  </div>
+
+  <script>
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('year2').textContent = new Date().getFullYear();
+
+    // Cursor-following glow (skip on touch devices)
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const glow = document.querySelector('.cursor-glow');
+      let active = false;
+      document.addEventListener('mousemove', (e) => {
+        if (!active) { glow.classList.add('active'); active = true; }
+        glow.style.transform = `translate(${e.clientX - 310}px, ${e.clientY - 310}px)`;
+      });
+      document.addEventListener('mouseleave', () => {
+        glow.classList.remove('active');
+        active = false;
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local preview servers (don't commit log files)
+*.log
+
+# Future-proof: keep deps/build artifacts out if they ever appear
+node_modules/
+dist/
+build/
+.env
+.env.local
